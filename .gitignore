@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Sorties générées : produites par `make gen` ou par la CI (artefact)
+generated/
+
+# Secrets et variables locales (versions.env, lui, est versionné : il ne contient aucun secret)
+.env
+.env.*
+!.env.example
+*.local.env
+
+# Poste de travail
+.DS_Store
+.idea/
+*.local.env

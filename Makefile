@@ -45,7 +45,7 @@ gateway-api: ## Installe les CRD Gateway API (canal standard)
 	$(K) apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/$(GATEWAY_API_VERSION)/standard-install.yaml
 
 istio: ## Installe Istio (base, CNI, istiod), le mTLS strict et la passerelle edge
-	helm repo add istio https://istio-release.storage.googleapis.com/charts --force-update >/dev/null
+	helm repo add istio https://blob.istio.io/istio-release/charts --force-update >/dev/null
 	$(H) upgrade --install istio-base istio/base --version $(ISTIO_VERSION) -n istio-system --create-namespace --wait
 	$(H) upgrade --install istio-cni istio/cni --version $(ISTIO_VERSION) -n istio-system --wait
 	$(H) upgrade --install istiod istio/istiod --version $(ISTIO_VERSION) -n istio-system \
