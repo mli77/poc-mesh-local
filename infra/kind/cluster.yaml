@@ -1,0 +1,13 @@
+# Cluster local qui simule AKS.
+# - Pas de CNI par défaut : Cilium est installé ensuite (comme un AKS en BYO CNI).
+# - kube-proxy conservé : Cilium tourne sans kube-proxy replacement (voir infra/cilium/values.yaml).
+# - L'image de nœud n'est pas épinglée : on prend celle par défaut de la version de kind installée.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: poc
+networking:
+  disableDefaultCNI: true
+nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker

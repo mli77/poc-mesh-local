@@ -1,0 +1,13 @@
+# Valeurs Helm istiod (Istio self-managed, mode sidecar).
+pilot:
+  # La redirection du trafic vers Envoy est faite par le plugin Istio CNI
+  # (chart istio/cni), pas par un init container privilégié.
+  cni:
+    enabled: true
+
+meshConfig:
+  # Logs d'accès Envoy sur stdout (repris plus tard par l'OpenTelemetry Collector).
+  accessLogFile: /dev/stdout
+  defaultConfig:
+    # L'application ne démarre qu'une fois son sidecar prêt.
+    holdApplicationUntilProxyStarts: true

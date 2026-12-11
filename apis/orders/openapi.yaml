@@ -1,0 +1,40 @@
+openapi: 3.1.0
+info:
+  title: Orders API
+  version: 1.0.0
+  description: Consultation des commandes clients (POC).
+servers:
+  - url: http://api.si.local:8000
+security:
+  - oauth2: []
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      summary: Liste les commandes
+      responses:
+        "200":
+          description: Liste des commandes
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      summary: Détail d'une commande
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Commande trouvée
+        "404":
+          description: Commande inconnue
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: http://keycloak.si.local:8080/realms/poc/protocol/openid-connect/token
+          scopes: {}

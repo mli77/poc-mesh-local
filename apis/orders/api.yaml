@@ -1,0 +1,35 @@
+# Descripteur pivot de la webAPI orders.
+# C'est la seule source de vérité de son exposition : aucun champ n'est propre
+# à une passerelle (Istio, Flex, Apigee). apigen en génère la configuration cible.
+apiVersion: apim.poc/v1alpha1
+kind: ApiExposure
+metadata:
+  name: orders
+  owner: equipe-commandes
+  description: Consultation des commandes clients
+spec:
+  version: v1
+  openapi: ./openapi.yaml
+  exposure:
+    gateway:
+      name: edge
+      namespace: gateway
+    hostnames:
+      - api.si.local
+    basePath: /orders
+  backend:
+    service: orders
+    namespace: orders
+    port: 8080
+    workloadLabels:
+      app: orders
+  policies:
+    - type: jwt
+      config:
+        issuer: http://keycloak.si.local:8080/realms/poc
+        jwksUri: http://keycloak.si.local:8080/realms/poc/protocol/openid-connect/certs
+        audiences:
+          - orders-api
+        # « Contrat » minimal : seuls ces clients OAuth2 peuvent appeler l'API.
+        allowedClients:
+          - orders-client

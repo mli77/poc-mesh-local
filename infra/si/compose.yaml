@@ -1,0 +1,28 @@
+# Briques du « SI » hors Kubernetes. Elles partagent le réseau Docker `kind`
+# (créé par `kind create cluster`) pour être joignables depuis les pods.
+name: poc-si
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:${KEYCLOAK_VERSION}
+    container_name: keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # Un seul nom partout : l'`iss` des tokens est identique, que le token
+      # soit demandé depuis le Mac ou depuis un pod.
+      KC_HOSTNAME: http://keycloak.si.local:8080
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak/realm-poc.json:/opt/keycloak/data/import/realm-poc.json:ro
+    networks:
+      kind:
+        aliases:
+          - keycloak.si.local
+
+networks:
+  kind:
+    external: true

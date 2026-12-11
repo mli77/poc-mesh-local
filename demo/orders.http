@@ -1,0 +1,38 @@
+# Requêtes de démo pour l'extension VS Code « REST Client » (humao.rest-client).
+# Prérequis : `make up`, puis `make expose` dans un terminal.
+
+@keycloak = http://localhost:8080
+@gateway = http://localhost:8000
+
+### 1. Token pour orders-client (client avec contrat sur l'API)
+# @name ordersToken
+POST {{keycloak}}/realms/poc/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=orders-client&client_secret=orders-client-secret
+
+### 2. Token pour partner-client (client valide, sans contrat)
+# @name partnerToken
+POST {{keycloak}}/realms/poc/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=partner-client&client_secret=partner-client-secret
+
+### 3. Sans token : 403 (aucune identité, la policy ALLOW ne s'applique pas)
+GET {{gateway}}/orders
+Host: api.si.local
+
+### 4. partner-client : 403 (token valide, client non autorisé)
+GET {{gateway}}/orders
+Host: api.si.local
+Authorization: Bearer {{partnerToken.response.body.access_token}}
+
+### 5. orders-client : 200
+GET {{gateway}}/orders
+Host: api.si.local
+Authorization: Bearer {{ordersToken.response.body.access_token}}
+
+### 6. orders-client, détail d'une commande : 200
+GET {{gateway}}/orders/1001
+Host: api.si.local
+Authorization: Bearer {{ordersToken.response.body.access_token}}

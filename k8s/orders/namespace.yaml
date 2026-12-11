@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: orders
+  labels:
+    # Injection automatique du sidecar Envoy dans les pods du namespace.
+    istio-injection: enabled

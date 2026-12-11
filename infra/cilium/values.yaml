@@ -1,0 +1,30 @@
+# Valeurs Helm Cilium pour kind, compatibles avec Istio en mode sidecar.
+# Réf. : https://docs.cilium.io/en/stable/network/servicemesh/istio/
+ipam:
+  mode: kubernetes
+
+# Laisse le plugin Istio CNI s'enchaîner après Cilium.
+cni:
+  exclusive: false
+
+# Le load balancing par socket reste dans le namespace de l'hôte :
+# il ne court-circuite pas la redirection vers les sidecars Envoy.
+socketLB:
+  hostNamespaceOnly: true
+
+kubeProxyReplacement: false
+
+# Convention du POC : les policies L7 sont écrites côté Istio uniquement.
+# Les CiliumNetworkPolicy restent en L3/L4, pour éviter un « split brain ».
+
+operator:
+  replicas: 1
+
+image:
+  pullPolicy: IfNotPresent
+
+hubble:
+  relay:
+    enabled: true
+  ui:
+    enabled: true

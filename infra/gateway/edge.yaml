@@ -1,0 +1,25 @@
+# Passerelle d'entrée (nord-sud) : un Envoy déployé par Istio à partir de Gateway API.
+# Les routes (HTTPRoute) sont générées par apigen dans le namespace de chaque API.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gateway
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: edge
+  namespace: gateway
+  annotations:
+    # Étape 1 : pas de LoadBalancer. On accède à la passerelle par `make expose`.
+    # cloud-provider-kind arrivera avec la east-west gateway (étape VM).
+    networking.istio.io/service-type: ClusterIP
+spec:
+  gatewayClassName: istio
+  listeners:
+    - name: http
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: All

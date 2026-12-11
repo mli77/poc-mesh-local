@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://poc.local/schemas/api-exposure.schema.json",
+  "title": "ApiExposure",
+  "description": "Descripteur pivot d'exposition d'une webAPI, indépendant de toute passerelle.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": { "const": "apim.poc/v1alpha1" },
+    "kind": { "const": "ApiExposure" },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "owner"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+          "maxLength": 50,
+          "description": "Nom technique de l'API (format nom Kubernetes)."
+        },
+        "owner": { "type": "string", "minLength": 1, "description": "Équipe responsable." },
+        "description": { "type": "string" }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "exposure", "backend"],
+      "properties": {
+        "version": { "type": "string", "pattern": "^v[0-9]+$" },
+        "openapi": { "type": "string", "description": "Chemin relatif vers la spécification OpenAPI." },
+        "exposure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["gateway", "hostnames", "basePath"],
+          "properties": {
+            "gateway": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "namespace"],
+              "properties": {
+                "name": { "type": "string" },
+                "namespace": { "type": "string" }
+              }
+            },
+            "hostnames": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string" }
+            },
+            "basePath": { "type": "string", "pattern": "^/[^\\s]*$" }
+          }
+        },
+        "backend": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["service", "namespace", "port", "workloadLabels"],
+          "properties": {
+            "service": { "type": "string" },
+            "namespace": { "type": "string" },
+            "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+            "workloadLabels": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": { "type": "string" },
+              "description": "Labels des pods qui portent le sidecar où les policies sont appliquées."
+            }
+          }
+        },
+        "policies": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/policy" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "policy": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["jwt"], "description": "Type de policy normalisée." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "jwt" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["type", "config"],
+            "properties": {
+              "type": { "const": "jwt" },
+              "config": { "$ref": "#/definitions/jwtConfig" }
+            }
+          }
+        }
+      ]
+    },
+    "jwtConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issuer", "audiences"],
+      "properties": {
+        "issuer": { "type": "string", "format": "uri" },
+        "jwksUri": { "type": "string", "format": "uri" },
+        "audiences": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "allowedClients": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" },
+          "description": "Clients OAuth2 (claim azp) autorisés. Absent : tout client avec un token valide."
+        }
+      }
+    }
+  }
+}
